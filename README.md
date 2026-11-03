@@ -118,6 +118,18 @@ On the AR page (`ar.html`), a **"Chat"** button appears in the top-right corner.
 
 ---
 
+## Team
+
+This project is co-developed by:
+
+- **AAAQB** — [@AAAQB](https://github.com/AAAQB)
+- **YuxiLuoGood** — [@YuxiLuoGood](https://github.com/YuxiLuoGood)
+
+Both authors are credited in the Git history as well; see the contributors graph
+for individual contributions.
+
+---
+
 ## License
 
 This project is provided for educational and demonstration purposes.
