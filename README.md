@@ -1,49 +1,38 @@
 # Brighten 0.2 — Liquid Glass UI
 
-儿童职业教育 / AR 扫描 / 角色聊天。此版在原 Brighten React 代码上修改，保留六个职业角色、MindAR 目标数据及中英马来文内容。
+Brighten helps children explore six careers through illustrated profiles, augmented reality (AR), and character chats. Children can scan a toy or choose a programmer, police officer, teacher, farmer, doctor, or astronaut on screen.
 
-## 快速启动（无需安装前端依赖）
+The app opens in English by default. Children can switch to Simplified Chinese or Malay, and the browser remembers their choice when local storage is available.
 
-需要 Node.js 22.16+。在项目根目录运行：
+## Quick start
+
+Use Node.js 22.16 or later. The included preview runs without installing frontend dependencies. From the project root, run
 
 ```sh
 npm run start:preview
 ```
 
-打开 `http://localhost:8787`。`preview-dist/` 是使用原项目 JS 依赖、TypeScript 转译及 Tailwind CSS v4 WASM 扫描器离线构建的预览包，不是标准 Vite 生产构建。它包含原 WebGL2 引擎，不会强制启用 CSS 降级。支持 WebGL2 的设备应由引擎渲染，其他设备按组件自身设计降级。
+Open [Brighten](http://localhost:8787) or [meet the astronaut](http://localhost:8787/ar?mode=chat&hero=astronaut) without using a camera. You can browse profiles and open the chat interface without an API key. For live replies, [configure the chat server](#configure-live-chat).
 
-## 正常开发与生产部署
+## Explore the app
 
-```sh
-npm ci
-npm run dev:api
-```
+| Route | What you can do |
+| --- | --- |
+| `/` | Start a scan, open chat, or choose a character. |
+| `/careers` | Browse all six careers. |
+| `/career/:id` | Read a career profile, such as `/career/astronaut`. |
+| `/ar` | Scan a toy with the camera using MindAR. |
+| `/ar?mode=chat` | Choose a character without using the camera. |
+| `/ar?mode=chat&hero=astronaut` | Open a chat with the astronaut directly. |
 
-在另一个终端运行：
+Camera scanning requires HTTPS or localhost, camera permission, and network access to load A-Frame and MindAR from their CDNs. On mobile devices, the navigation bar sits at the bottom of the screen and respects the device's safe area.
 
-```sh
-npm run dev
-```
+## Configure live chat
 
-打开 Vite 输出的地址（通常是 `http://localhost:5173`）。
-
-正式构建：
-
-```sh
-npm run build
-npm start
-```
-
-`npm start` 使用 `dist/` 目录；`npm run start:preview` 使用独立的 `preview-dist/`。真实部署需要 HTTPS，配置反向代理及用户身份验证/使用配额。公开儿童产品还需家长同意、隐私政策、内容安全及隐私评估。此示例服务包含请求体限制、简单 IP 限流和服务端提示词，但不等于完整生产级安全系统。
-
-## AI 密钥（仅服务端）
-
-1. 复制 `.env.example` 为 `.env`。
-2. 使用新的 DeepSeek API key 填入 `DEEPSEEK_API_KEY`；不要使用原先已经进入浏览器构建的 key，也不要使用 `VITE_` 前缀。
-3. 根据你的 DeepSeek 账户实际可用模型调整 `DEEPSEEK_MODEL`（原项目的模型名保留为可配置默认值，未用真实账户验证）。
-4. 重启服务。前端只调用同源 `/api/chat`，服务端转发 SSE。无密钥或接口失败时显示明确提示，不冒充 AI 回复。
-
-示例：
+1. Copy [`.env.example`](.env.example) to `.env` in the project root.
+2. Set `DEEPSEEK_API_KEY` to a new server-side key. Never reuse a key exposed in a browser build or prefix the variable with `VITE_`.
+3. Set `DEEPSEEK_MODEL` to a model available to your account. The default below comes from the original project and has yet to be verified with a live account.
+4. Restart the Node.js server.
 
 ```dotenv
 DEEPSEEK_API_KEY=your_new_key
@@ -52,29 +41,61 @@ DEEPSEEK_MODEL=deepseek-flash
 PORT=8787
 ```
 
-不要把 `.env` 提交给 Git 或上传到静态网站。若部署到纯静态平台，需要另行配置同源后端代理。
+The browser sends messages to `/api/chat` on the same origin. The Node.js server calls DeepSeek and streams replies back as server-sent events (SSE). If the key is missing or the upstream request fails, the app displays an error.
 
-## Liquid Glass 使用方式
+Keep `.env` out of Git and off static hosting services. If you host the frontend as static files, route `/api/chat` to a separate backend on the same origin.
 
-- 原 `src/components/liquid-glass/` 的 37 个文件逐字节保留，未修改 shader、渲染引擎和弹簧参数；未与官网当前最新版本逐文件校验。
-- 首页的角色插画、定义清晰的形状、底部导航、语言选择及聊天工具栏提供可见背景与交互层。
-- 导航及聊天工具栏采用 `GlassButtonGroup`；语言选择采用 `GlassTabs`；聊天输入采用 `GlassInput`；职业详情仍使用 `GlassAccordion` 与 `GlassSlideToConfirm`。
-- 角色选择使用原 `sweepPage` 页面转场，浏览器不支持时直接切换。普通内容使用轻量面板，取消大面积实时玻璃卡片。
-- 官网参考：https://liquidglass.onemorethink.dev/docs/layout 和 https://liquidglass.onemorethink.dev/docs/button-group/ 。库内 MIT 许可与来源注释保留。
+## Local development
 
-## 主要功能
+Install dependencies and start the API server in one terminal.
 
-- `/` 首页、`/careers` 六个职业、`/career/:id` 职业详情。
-- `/ar` 原 MindAR 相机扫描（需要 HTTPS/localhost、相机权限及 A-Frame/MindAR CDN）。
-- `/ar?mode=chat` 无需相机的角色选择聊天；`/ar?mode=chat&hero=astronaut` 可直接进入指定角色。
-- 英文、中文、马来文切换；移动端底部导航和安全区域。
+```sh
+npm ci
+npm run dev:api
+```
 
-## 本次验证及限制
+Start Vite in a second terminal.
 
-- 全部 37 个 Liquid Glass 文件与用户原 zip 字节一致。
-- 使用环境中 TypeScript 5.8.3 对 `tsconfig.app.json` 类型检查通过；增加 DOM.Iterable 与 strictNullChecks，不改原组件。
-- 离线浏览器（390×844）通过首页、中文切换、六个职业列表、宇航员详情、无需相机的聊天入口检查。浏览器策略禁用了 WebGL2 和实际地址导航；以 MemoryRouter 和内嵌本地图片做离线检查，未验证真实液态折射或物理转场。
-- Node 服务实际本地 HTTP 检查通过：SPA 路由、WebP 资源、无密钥时 503、错误请求 400、私密路径 404；模拟上游 SSE 流式转发通过。
-- 受离线环境及原压缩包 Windows 原生依赖限制，未完成标准 Vite 生产构建；需要联网后执行 `npm ci && npm run build`。真实 AR 扫描及真实 DeepSeek 服务尚未验证。
-- 六个角色图片由 16,603,669 bytes 优化到 738,408 bytes（95.6% 减少），保留透明背景，最长边为 960px。AR 原目标文件未改。
-- 原密钥、原生产 dist、Windows node_modules 未进入交付包。包含独立的离线预览构建便于先检查界面。
+```sh
+npm run dev
+```
+
+Open the URL Vite prints, usually [http://localhost:5173](http://localhost:5173). Vite forwards `/api` requests to `http://127.0.0.1:8787`. If you change the API port, update the proxy settings in [`vite.config.ts`](vite.config.ts) too.
+
+## Production build
+
+After installing dependencies with `npm ci`, stop any preview or development server using port 8787. Then build and serve the app.
+
+```sh
+npm run build
+npm start
+```
+
+`npm start` serves the Vite build from `dist/`. The quick-start command serves a separate snapshot from `preview-dist/`. That snapshot was built offline with the original JavaScript dependencies, TypeScript transpilation, and the Tailwind CSS v4 WebAssembly scanner. Use the Vite development server to see source changes as you work.
+
+The example server limits request sizes, rate-limits requests by IP address, and supplies a server-side system prompt. Before a public launch, configure HTTPS, a reverse proxy, authentication, and usage quotas. For a service aimed at children, review parental consent, the privacy policy, content safeguards, and privacy risks.
+
+## Liquid Glass components
+
+The [Liquid Glass library](src/components/liquid-glass/) retains the original shaders, WebGL2 renderer, spring settings, MIT license notices, and source credits. The preview uses WebGL2 where available and lets each component handle its own fallback.
+
+- The home page places glass controls over character artwork and distinct background shapes. Most content uses lightweight panels to limit the area rendered in real time.
+- Navigation and the chat toolbar use `GlassButtonGroup`. The language selector uses `GlassTabs`, and the chat composer uses `GlassInput`.
+- Career profiles use `GlassAccordion` and `GlassSlideToConfirm`.
+- Character selection uses `sweepPage`. Browsers without transition support switch characters immediately.
+
+See the Liquid Glass guides to [layout](https://liquidglass.onemorethink.dev/docs/layout) and [button groups](https://liquidglass.onemorethink.dev/docs/button-group/).
+
+## Preview verification and limitations
+
+The following results come from the original offline preview checks.
+
+- **Components.** All 37 Liquid Glass files matched the original archive byte for byte. The comparison covered the supplied archive only.
+- **Type checking.** TypeScript 5.8.3 passed the application checks with `DOM.Iterable` and `strictNullChecks` enabled in [`tsconfig.app.json`](tsconfig.app.json).
+- **Mobile layout.** At 390 × 844 pixels, the checks covered the home page, switching to Chinese, the six career profiles in the list, the astronaut detail page, and entry into chat without a camera. The offline browser blocked WebGL2 and URL navigation, so the tests used `MemoryRouter` and embedded images. Glass refraction and motion effects remain unverified.
+- **Server.** Local HTTP tests covered client-side routes, WebP assets, missing API keys (503), invalid requests (400), and private paths (404). A mock upstream service verified SSE forwarding.
+- **Assets.** The six character images shrank from 16,603,669 to 738,408 bytes, a 95.6% reduction. They retain transparency and measure 960 pixels on their longest side. The MindAR target file is unchanged.
+
+The offline environment and Windows-specific native dependencies prevented a standard Vite production build during those checks. Run `npm ci` and `npm run build` with network access to verify the build. Camera scanning on a real device and live DeepSeek replies also remain unverified.
+
+The preview package excludes the original API key, production build, and Windows `node_modules` directory.
