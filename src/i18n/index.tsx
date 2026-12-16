@@ -20,7 +20,7 @@ function detectLocale(): Locale {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored && SUPPORTED_LOCALES.includes(stored as Locale)) return stored as Locale
   } catch {
-    // Storage can be blocked (private mode); English is the default.
+    // Fall back to English if local storage is unavailable.
   }
   return 'en'
 }
@@ -39,7 +39,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {
-      // Ignore: the page still switches for this visit.
+      // The selected language still applies to the current session.
     }
   }, [])
 
@@ -69,7 +69,7 @@ export function useI18n() {
   return value
 }
 
-/** Keys pasted from the original pages still carry a little markup; React needs it as text. */
+/** Strip formatting from translated labels and decode spacing entities. */
 export function stripTags(text: string) {
   return text.replace(/<[^>]+>/g, '').replace(/&ensp;/g, '\u2002').replace(/&nbsp;/g, ' ')
 }

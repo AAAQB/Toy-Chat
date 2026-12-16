@@ -11,7 +11,7 @@ const container = document.getElementById('root')
 if (!container) throw new Error('Missing #root')
 
 createRoot(container).render(
-  // No StrictMode: A-Frame and MindAR own the DOM and the camera, and a double mount would open it twice.
+  // StrictMode remounts the scanner in development, which can start the camera twice.
   <I18nProvider>
     <BrowserRouter>
       <GlassStyles />

@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n'
 
 const SPARKLES = ['✨', '⭐', '🌟', '💫', '🎈', '🎉', '💖', '🌈']
 
-/** The moment a picked hero takes the screen, before their chat opens. */
+/** Show the selected character while the chat opens. */
 export function TransitionOverlay({ career }: { career: Career }) {
   const { t } = useI18n()
 

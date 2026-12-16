@@ -28,7 +28,7 @@ const server = createServer(async (req,res) => {
     if (url.pathname === '/api/chat') {
       if(req.method!=='POST') return reply(res,405,'Method not allowed')
       if (req.headers['sec-fetch-site'] === 'cross-site') return reply(res,403,'Cross-site request rejected')
-      if (!key) return reply(res,503,'Live AI not configured')
+      if (!key) return reply(res,503,'Chat is not configured')
       if (!req.headers['content-type']?.startsWith('application/json')) return reply(res,415,'Expected JSON')
       if(rateLimited(req.socket.remoteAddress)) return reply(res,429,'Too many requests')
       let body='',size=0
@@ -40,10 +40,10 @@ const server = createServer(async (req,res) => {
       res.on('close',()=>controller.abort())
       try {
         const upstream=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${key}`},body:JSON.stringify({model,messages:[{role:'system',content:system},...input.messages],max_tokens:400,temperature:0.7,stream:true}),signal:controller.signal})
-        if(!upstream.ok||!upstream.body)return reply(res,502,'Live AI unavailable')
+        if(!upstream.ok||!upstream.body)return reply(res,502,'Chat is unavailable')
         res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store','X-Accel-Buffering':'no'})
         await pipeline(Readable.fromWeb(upstream.body),res)
-      }catch{if(!res.headersSent)reply(res,502,'Live AI unavailable');else res.destroy()}finally{clearTimeout(timer)}
+      }catch{if(!res.headersSent)reply(res,502,'Chat is unavailable');else res.destroy()}finally{clearTimeout(timer)}
       return
     }
     if(url.pathname.startsWith('/api/')||decodeURIComponent(url.pathname).split('/').some(part=>part.startsWith('.')))return reply(res,404,'Not found')
@@ -55,4 +55,4 @@ const server = createServer(async (req,res) => {
     const data=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream'});res.end(req.method==='HEAD'?undefined:data)
   }catch{if(!res.headersSent)reply(res,404,'Not found');else res.destroy()}
 })
-server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log(`Brighten listening on port ${port}; live AI ${key?'configured':'disabled'}`))
+server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log(`Brighten listening on port ${port}; chat ${key?'configured':'disabled'}`))

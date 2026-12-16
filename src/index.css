@@ -64,7 +64,7 @@
   }
 }
 
-/* The playful page the glass sits on: slow colour fields the rim can bend. */
+/* Background motion */
 @keyframes blob-drift {
   0%,
   100% {
@@ -108,12 +108,12 @@
   }
 }
 
-/* MindAR brings its own overlays; the page speaks with its own glass instead. */
+/* ArScanner handles loading and camera errors. */
 .mindar-ui-overlay {
   display: none !important;
 }
 
-/* Chat copy: the model answers in light markdown. */
+/* Inline formatting in chat messages */
 .chat-md a {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -219,7 +219,7 @@
   animation: live-pulse 2s ease-out infinite;
 }
 
-/* App design only. The copied Liquid Glass engine and its shaders stay untouched. */
+/* Page layout and navigation */
 .world-backdrop {background:linear-gradient(145deg,#fff9ef 0%,#f5f7ff 52%,#e5faf3 100%)}
 .world-orb {position:absolute;border-radius:50%;opacity:.85;pointer-events:none;}
 .orb-peach {width:46vw;height:46vw;min-width:320px;min-height:320px;top:-25vw;left:-12vw;background:radial-gradient(circle at 65% 65%,#ffdace,#ffc6b9 72%);}

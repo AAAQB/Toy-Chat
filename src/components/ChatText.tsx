@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 type Piece = { key: number; node: ReactNode }
 
 /**
- * A very small renderer for the model's light markdown: links, **bold**, *italic* and `code`.
- * It builds React nodes rather than HTML, so nothing from the API is ever executed.
+ * Render links, bold, italics, and inline code as React elements.
+ * Treat any HTML in the reply as plain text.
  */
 export function ChatText({ text }: { text: string }) {
   const pattern = /(https?:\/\/[^\s]+)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g

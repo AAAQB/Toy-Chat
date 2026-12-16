@@ -15,7 +15,7 @@ const container = document.getElementById('root');
 if (!container)
     throw new Error('Missing #root');
 (0, client_1.createRoot)(container).render(
-// No StrictMode: A-Frame and MindAR own the DOM and the camera, and a double mount would open it twice.
+// StrictMode remounts the scanner in development, which can start the camera twice.
 (0, jsx_runtime_1.jsx)(i18n_1.I18nProvider, { children: (0, jsx_runtime_1.jsxs)(react_router_dom_1.BrowserRouter, { children: [(0, jsx_runtime_1.jsx)(liquid_glass_1.GlassStyles, {}), (0, jsx_runtime_1.jsx)(App_1.default, {})] }) }));
 
 },
@@ -67522,7 +67522,7 @@ function(module,exports,__require,__external){
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Backdrop = Backdrop;
 const jsx_runtime_1 = __require(1);
-/** Defined colour contours give the original WebGL glass something to refract. */
+/** The glass controls refract the edges of these background shapes. */
 function Backdrop() {
     return (0, jsx_runtime_1.jsxs)("div", { "aria-hidden": true, className: "world-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden", children: [(0, jsx_runtime_1.jsx)("div", { className: "world-orb orb-peach" }), (0, jsx_runtime_1.jsx)("div", { className: "world-orb orb-blue" }), (0, jsx_runtime_1.jsx)("div", { className: "world-orb orb-mint" })] });
 }
@@ -103163,7 +103163,7 @@ function detectLocale() {
             return stored;
     }
     catch {
-        // Storage can be blocked (private mode); English is the default.
+        // Fall back to English if local storage is unavailable.
     }
     return 'en';
 }
@@ -103181,7 +103181,7 @@ function I18nProvider({ children }) {
             localStorage.setItem(STORAGE_KEY, next);
         }
         catch {
-            // Ignore: the page still switches for this visit.
+            // The selected language still applies to the current session.
         }
     }, []);
     const t = (0, react_1.useCallback)((key, replacements) => {
@@ -103204,7 +103204,7 @@ function useI18n() {
         throw new Error('useI18n must be used inside <I18nProvider>');
     return value;
 }
-/** Keys pasted from the original pages still carry a little markup; React needs it as text. */
+/** Strip formatting from translated labels and decode spacing entities. */
 function stripTags(text) {
     return text.replace(/<[^>]+>/g, '').replace(/&ensp;/g, '\u2002').replace(/&nbsp;/g, ' ');
 }
@@ -103212,8 +103212,8 @@ function stripTags(text) {
 },
 function(module,exports,__require,__external){
 "use strict";
-// Locale tables ported verbatim from the original js/i18n.js (en / zh / ms).
-// Keys are flat; t() falls back to English for a missing translation.
+// Use the same keys for English, Simplified Chinese, and Malay.
+// Missing translations fall back to English.
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LOCALE = void 0;
 exports.LOCALE = {
@@ -103224,7 +103224,7 @@ exports.LOCALE = {
         'ar.camera_help': 'Allow camera access on HTTPS or localhost. You can still chat with a hero without a toy.',
         'ar.choose_hero': 'Choose a hero',
         'chat.ready': 'Ready to chat',
-        'chat.offline': 'Live AI is unavailable right now. Please try again later.',
+        'chat.offline': 'Chat is unavailable right now. Please try again later.',
         'chat.clear': 'Clear',
         'chat.privacy': 'Please do not share your name, address or other personal information.',
         'nav.home': 'Home',
@@ -103391,7 +103391,7 @@ exports.LOCALE = {
         'ar.camera_help': '请通过 HTTPS 或 localhost 允许相机访问。没有玩具也可以与英雄聊天。',
         'ar.choose_hero': '选择职业英雄',
         'chat.ready': '准备好聊天啦',
-        'chat.offline': 'AI 暂时不可用，请稍后再试。',
+        'chat.offline': '聊天暂时不可用，请稍后再试。',
         'chat.clear': '清除',
         'chat.privacy': '请勿分享姓名、地址或其他个人信息。',
         'nav.home': '首页',
@@ -103558,7 +103558,7 @@ exports.LOCALE = {
         'ar.camera_help': 'Benarkan akses kamera melalui HTTPS atau localhost. Anda masih boleh berbual tanpa mainan.',
         'ar.choose_hero': 'Pilih hero',
         'chat.ready': 'Sedia berbual',
-        'chat.offline': 'AI tidak tersedia sekarang. Cuba lagi nanti.',
+        'chat.offline': 'Sembang tidak tersedia buat masa ini. Cuba lagi nanti.',
         'chat.clear': 'Padam',
         'chat.privacy': 'Jangan kongsi nama, alamat atau maklumat peribadi.',
         'nav.home': 'Laman Utama',
@@ -103889,7 +103889,7 @@ function ArScanner() {
     };
     const pickCareer = (hero) => {
         const change = () => (0, react_dom_1.flushSync)(() => { setCareer(hero); setExpanded(true); });
-        // Use the kit's sweep, with its documented no-WebGL/reduced-motion fallback.
+        // Switch immediately if WebGL is unavailable or the user prefers reduced motion.
         if (!(0, glass_sweep_1.sweepPage)({ at: { x: window.innerWidth / 2, y: window.innerHeight / 2 }, from: 'center', work: Promise.resolve(), change }))
             change();
     };
@@ -105504,8 +105504,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ChatText = ChatText;
 const jsx_runtime_1 = __require(1);
 /**
- * A very small renderer for the model's light markdown: links, **bold**, *italic* and `code`.
- * It builds React nodes rather than HTML, so nothing from the API is ever executed.
+ * Render links, bold, italics, and inline code as React elements.
+ * Treat any HTML in the reply as plain text.
  */
 function ChatText({ text }) {
     const pattern = /(https?:\/\/[^\s]+)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g;
@@ -107290,7 +107290,7 @@ function elementProps(props, field, value, defaultValue) {
 },
 function(module,exports,__require,__external){
 "use strict";
-// Sound, sparks and the emoji burst, ported from the original js/chat.js.
+// Sound and particle effects for the scanner and chat.
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EFFECTS_CONFIG = void 0;
 exports.initAudio = initAudio;
@@ -107426,7 +107426,7 @@ function animate() {
     });
     frame = particles.length > 0 ? requestAnimationFrame(animate) : 0;
 }
-/** Start the spark layer for a page; the returned function tears it down. */
+/** Start the particle animation and return its cleanup function. */
 function initParticles() {
     if (!exports.EFFECTS_CONFIG.enableParticles)
         return () => { };
@@ -107519,7 +107519,7 @@ const effects_1 = __require(213);
 function formatTime() {
     return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
-/** One conversation with one hero: a welcome that types itself in, streamed answers, canned fallbacks. */
+/** Manage conversation history and the typing animation for streamed replies. */
 function useChat(career, t) {
     const [messages, setMessages] = (0, react_1.useState)([]);
     const [busy, setBusy] = (0, react_1.useState)(false);
@@ -107578,7 +107578,7 @@ function useChat(career, t) {
             abort.current?.abort();
         };
     }, [stopTimer]);
-    // A new hero or a new language starts the conversation over, as the original page did.
+    // Reset the conversation when the character or language changes.
     (0, react_1.useEffect)(() => {
         abort.current?.abort();
         abort.current = null;
@@ -107684,7 +107684,7 @@ function useChat(career, t) {
 },
 function(module,exports,__require,__external){
 "use strict";
-// The conversation with a career hero. Same endpoint, model and personalities as js/chat.js.
+// The server sets the system prompt. Only user and character messages go to /api/chat.
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CAREER_PROMPTS = void 0;
 exports.systemPromptFor = systemPromptFor;
@@ -107725,7 +107725,7 @@ function systemPromptFor(careerId, careerName) {
     return (exports.CAREER_PROMPTS[careerId] ??
         `You are a friendly ${careerName} character in a children's educational app. Keep responses medium length (6-8 sentences) and fun for kids aged 6-12.`);
 }
-/** Streams an answer, handing each delta to `onDelta`, and resolves with the whole reply. */
+/** Call `onDelta` for each chunk and return the full reply when the stream ends. */
 async function streamCompletion(messages, { signal, onDelta, careerId, locale }) {
     const response = await fetch('/api/chat', {
         method: 'POST',
@@ -107761,7 +107761,7 @@ async function streamCompletion(messages, { signal, onDelta, careerId, locale })
                 }
             }
             catch {
-                // A keep-alive or a partial frame: nothing to show.
+                // Skip malformed events and continue reading the stream.
             }
         }
     }

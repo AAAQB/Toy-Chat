@@ -1,4 +1,4 @@
-// The conversation with a career hero. Same endpoint, model and personalities as js/chat.js.
+// The server sets the system prompt. Only user and character messages go to /api/chat.
 
 export type ChatRole = 'system' | 'user' | 'assistant'
 export type ChatMessage = { role: ChatRole; content: string }
@@ -48,7 +48,7 @@ export function systemPromptFor(careerId: string, careerName: string) {
   )
 }
 
-/** Streams an answer, handing each delta to `onDelta`, and resolves with the whole reply. */
+/** Call `onDelta` for each chunk and return the full reply when the stream ends. */
 export async function streamCompletion(
   messages: ChatMessage[],
   { signal, onDelta, careerId, locale }: { signal: AbortSignal; onDelta: (delta: string) => void; careerId: string; locale: string },
@@ -88,7 +88,7 @@ export async function streamCompletion(
           onDelta(content)
         }
       } catch {
-        // A keep-alive or a partial frame: nothing to show.
+        // Skip malformed events and continue reading the stream.
       }
     }
   }

@@ -17,7 +17,7 @@ function formatTime() {
   return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
 }
 
-/** One conversation with one hero: a welcome that types itself in, streamed answers, canned fallbacks. */
+/** Manage conversation history and the typing animation for streamed replies. */
 export function useChat(career: Career | null, t: Translate) {
   const [messages, setMessages] = useState<UIMessage[]>([])
   const [busy, setBusy] = useState(false)
@@ -82,7 +82,7 @@ export function useChat(career: Career | null, t: Translate) {
     }
   }, [stopTimer])
 
-  // A new hero or a new language starts the conversation over, as the original page did.
+  // Reset the conversation when the character or language changes.
   useEffect(() => {
     abort.current?.abort()
     abort.current = null

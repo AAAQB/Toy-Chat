@@ -1,53 +1,38 @@
-# Brighten 0.2 — Liquid Glass UI
+# Brighten
 
-Brighten helps children explore six careers through illustrated profiles, augmented reality (AR), and character chats. Children can scan a toy or choose a programmer, police officer, teacher, farmer, doctor, or astronaut on screen.
+Brighten helps children aged 6 to 12 explore different jobs. They can ask an astronaut how to train for a space mission or a farmer how the seasons affect the harvest.
 
-The app opens in English by default. Children can switch to Simplified Chinese or Malay, and the browser remembers their choice when local storage is available.
+Scan a Brighten figure to see the character in augmented reality, or choose one on screen. The six characters are a programmer, a police officer, a teacher, a farmer, a doctor, and an astronaut. Each has an illustrated profile and a set of questions to start a conversation.
 
-## Quick start
+The app opens in English and also supports Simplified Chinese and Malay.
 
-Use Node.js 22.16 or later. The included preview runs without installing frontend dependencies. From the project root, run
+## Run the preview
+
+Use Node.js 22.16 or later. From the project root, start the preview server.
 
 ```sh
 npm run start:preview
 ```
 
-Open [Brighten](http://localhost:8787) or [meet the astronaut](http://localhost:8787/ar?mode=chat&hero=astronaut) without using a camera. You can browse profiles and open the chat interface without an API key. For live replies, [configure the chat server](#configure-live-chat).
+Open [Brighten](http://localhost:8787) and select **Careers** to browse the profiles. Select **Chat with a hero** to pick a character without using the camera. You can also [open the astronaut's chat](http://localhost:8787/ar?mode=chat&hero=astronaut) directly.
 
-## Explore the app
+The preview runs from [`preview-dist/`](preview-dist/) without installing dependencies. Profiles and character greetings work without an API key. To get replies, [set up chat](#set-up-chat).
 
-| Route | What you can do |
-| --- | --- |
-| `/` | Start a scan, open chat, or choose a character. |
-| `/careers` | Browse all six careers. |
-| `/career/:id` | Read a career profile, such as `/career/astronaut`. |
-| `/ar` | Scan a toy with the camera using MindAR. |
-| `/ar?mode=chat` | Choose a character without using the camera. |
-| `/ar?mode=chat&hero=astronaut` | Open a chat with the astronaut directly. |
+## Scan a figure
 
-Camera scanning requires HTTPS or localhost, camera permission, and network access to load A-Frame and MindAR from their CDNs. On mobile devices, the navigation bar sits at the bottom of the screen and respects the device's safe area.
+Select **Start Scanning**, allow camera access, and point the camera at a Brighten figure. The scanner loads A-Frame and MindAR over the network. Use `localhost` on your computer or an HTTPS address on your phone.
 
-## Configure live chat
+The order of the images in [`targets.mind`](public/assets/targets.mind) must match the `targetIndex` values in [`careers.ts`](src/data/careers.ts).
 
-1. Copy [`.env.example`](.env.example) to `.env` in the project root.
-2. Set `DEEPSEEK_API_KEY` to a new server-side key. Never reuse a key exposed in a browser build or prefix the variable with `VITE_`.
-3. Set `DEEPSEEK_MODEL` to a model available to your account. The default below comes from the original project and has yet to be verified with a live account.
-4. Restart the Node.js server.
+## Set up chat
 
-```dotenv
-DEEPSEEK_API_KEY=your_new_key
-DEEPSEEK_ENDPOINT=https://api.deepseek.com/v1/chat/completions
-DEEPSEEK_MODEL=deepseek-flash
-PORT=8787
-```
+Copy [`.env.example`](.env.example) to `.env` in the project root. Set `DEEPSEEK_API_KEY` and choose a `DEEPSEEK_MODEL` available to your account. Restart the server after changing either value.
 
-The browser sends messages to `/api/chat` on the same origin. The Node.js server calls DeepSeek and streams replies back as server-sent events (SSE). If the key is missing or the upstream request fails, the app displays an error.
-
-Keep `.env` out of Git and off static hosting services. If you host the frontend as static files, route `/api/chat` to a separate backend on the same origin.
+The browser posts the conversation to `/api/chat`. The [Node.js server](server/index.mjs) forwards the messages to DeepSeek and streams the reply back to the browser. Keep the key on the server. Leave `.env` out of Git and never prefix the key with `VITE_`.
 
 ## Local development
 
-Install dependencies and start the API server in one terminal.
+To work on the React app, stop the preview and start the API server in one terminal.
 
 ```sh
 npm ci
@@ -60,42 +45,19 @@ Start Vite in a second terminal.
 npm run dev
 ```
 
-Open the URL Vite prints, usually [http://localhost:5173](http://localhost:5173). Vite forwards `/api` requests to `http://127.0.0.1:8787`. If you change the API port, update the proxy settings in [`vite.config.ts`](vite.config.ts) too.
+Open the address Vite prints, usually [http://localhost:5173](http://localhost:5173). Vite forwards `/api` requests to `127.0.0.1:8787`. If you change `PORT` in `.env`, update the proxy targets in [`vite.config.ts`](vite.config.ts).
 
 ## Production build
 
-After installing dependencies with `npm ci`, stop any preview or development server using port 8787. Then build and serve the app.
+Run `npm ci` if you skipped the development setup. Stop any server using port 8787 before starting the production build.
 
 ```sh
 npm run build
 npm start
 ```
 
-`npm start` serves the Vite build from `dist/`. The quick-start command serves a separate snapshot from `preview-dist/`. That snapshot was built offline with the original JavaScript dependencies, TypeScript transpilation, and the Tailwind CSS v4 WebAssembly scanner. Use the Vite development server to see source changes as you work.
+`npm start` serves the new build from `dist/` and handles `/api/chat` on the same port. If you host the static files separately, route `/api/chat` to the Node.js server.
 
-The example server limits request sizes, rate-limits requests by IP address, and supplies a server-side system prompt. Before a public launch, configure HTTPS, a reverse proxy, authentication, and usage quotas. For a service aimed at children, review parental consent, the privacy policy, content safeguards, and privacy risks.
+## Credits
 
-## Liquid Glass components
-
-The [Liquid Glass library](src/components/liquid-glass/) retains the original shaders, WebGL2 renderer, spring settings, MIT license notices, and source credits. The preview uses WebGL2 where available and lets each component handle its own fallback.
-
-- The home page places glass controls over character artwork and distinct background shapes. Most content uses lightweight panels to limit the area rendered in real time.
-- Navigation and the chat toolbar use `GlassButtonGroup`. The language selector uses `GlassTabs`, and the chat composer uses `GlassInput`.
-- Career profiles use `GlassAccordion` and `GlassSlideToConfirm`.
-- Character selection uses `sweepPage`. Browsers without transition support switch characters immediately.
-
-See the Liquid Glass guides to [layout](https://liquidglass.onemorethink.dev/docs/layout) and [button groups](https://liquidglass.onemorethink.dev/docs/button-group/).
-
-## Preview verification and limitations
-
-The following results come from the original offline preview checks.
-
-- **Components.** All 37 Liquid Glass files matched the original archive byte for byte. The comparison covered the supplied archive only.
-- **Type checking.** TypeScript 5.8.3 passed the application checks with `DOM.Iterable` and `strictNullChecks` enabled in [`tsconfig.app.json`](tsconfig.app.json).
-- **Mobile layout.** At 390 × 844 pixels, the checks covered the home page, switching to Chinese, the six career profiles in the list, the astronaut detail page, and entry into chat without a camera. The offline browser blocked WebGL2 and URL navigation, so the tests used `MemoryRouter` and embedded images. Glass refraction and motion effects remain unverified.
-- **Server.** Local HTTP tests covered client-side routes, WebP assets, missing API keys (503), invalid requests (400), and private paths (404). A mock upstream service verified SSE forwarding.
-- **Assets.** The six character images shrank from 16,603,669 to 738,408 bytes, a 95.6% reduction. They retain transparency and measure 960 pixels on their longest side. The MindAR target file is unchanged.
-
-The offline environment and Windows-specific native dependencies prevented a standard Vite production build during those checks. Run `npm ci` and `npm run build` with network access to verify the build. Camera scanning on a real device and live DeepSeek replies also remain unverified.
-
-The preview package excludes the original API key, production build, and Windows `node_modules` directory.
+[AAAQB](https://github.com/AAAQB) and [YuxiLuoGood](https://github.com/YuxiLuoGood) developed Brighten. The interface uses [Liquid Glass](https://github.com/bilalgursen/liquid-glass). The [component source files](src/components/liquid-glass/) include the license and attribution notices.

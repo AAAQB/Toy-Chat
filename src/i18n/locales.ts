@@ -1,5 +1,5 @@
-// Locale tables ported verbatim from the original js/i18n.js (en / zh / ms).
-// Keys are flat; t() falls back to English for a missing translation.
+// Use the same keys for English, Simplified Chinese, and Malay.
+// Missing translations fall back to English.
 
 export const LOCALE = {
     en: {
@@ -9,7 +9,7 @@ export const LOCALE = {
       'ar.camera_help': 'Allow camera access on HTTPS or localhost. You can still chat with a hero without a toy.',
       'ar.choose_hero': 'Choose a hero',
       'chat.ready': 'Ready to chat',
-      'chat.offline': 'Live AI is unavailable right now. Please try again later.',
+      'chat.offline': 'Chat is unavailable right now. Please try again later.',
       'chat.clear': 'Clear',
       'chat.privacy': 'Please do not share your name, address or other personal information.',
 
@@ -209,7 +209,7 @@ export const LOCALE = {
       'ar.camera_help': '请通过 HTTPS 或 localhost 允许相机访问。没有玩具也可以与英雄聊天。',
       'ar.choose_hero': '选择职业英雄',
       'chat.ready': '准备好聊天啦',
-      'chat.offline': 'AI 暂时不可用，请稍后再试。',
+      'chat.offline': '聊天暂时不可用，请稍后再试。',
       'chat.clear': '清除',
       'chat.privacy': '请勿分享姓名、地址或其他个人信息。',
 
@@ -405,7 +405,7 @@ export const LOCALE = {
       'ar.camera_help': 'Benarkan akses kamera melalui HTTPS atau localhost. Anda masih boleh berbual tanpa mainan.',
       'ar.choose_hero': 'Pilih hero',
       'chat.ready': 'Sedia berbual',
-      'chat.offline': 'AI tidak tersedia sekarang. Cuba lagi nanti.',
+      'chat.offline': 'Sembang tidak tersedia buat masa ini. Cuba lagi nanti.',
       'chat.clear': 'Padam',
       'chat.privacy': 'Jangan kongsi nama, alamat atau maklumat peribadi.',
 

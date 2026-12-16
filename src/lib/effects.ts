@@ -1,4 +1,4 @@
-// Sound, sparks and the emoji burst, ported from the original js/chat.js.
+// Sound and particle effects for the scanner and chat.
 
 export const EFFECTS_CONFIG = {
   enableParticles: true,
@@ -139,7 +139,7 @@ function animate() {
   frame = particles.length > 0 ? requestAnimationFrame(animate) : 0
 }
 
-/** Start the spark layer for a page; the returned function tears it down. */
+/** Start the particle animation and return its cleanup function. */
 export function initParticles() {
   if (!EFFECTS_CONFIG.enableParticles) return () => {}
 

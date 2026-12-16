@@ -170,7 +170,7 @@ export default function ArScanner() {
 
   const pickCareer = (hero: Career) => {
     const change = () => flushSync(() => { setCareer(hero); setExpanded(true) })
-    // Use the kit's sweep, with its documented no-WebGL/reduced-motion fallback.
+    // Switch immediately if WebGL is unavailable or the user prefers reduced motion.
     if (!sweepPage({ at: { x: window.innerWidth / 2, y: window.innerHeight / 2 }, from: 'center', work: Promise.resolve(), change })) change()
   }
 
